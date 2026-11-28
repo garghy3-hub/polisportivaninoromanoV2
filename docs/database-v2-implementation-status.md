@@ -78,3 +78,8 @@ The project was subsequently paused successfully and its latest status check ret
 ### Verification boundary
 
 The team and calendar workflow migrations are present in the remote ledger, and earlier checks verified relevant RPC grants and direct-DML restrictions. This is not a substitute for real authenticated end-to-end testing with Editor, Publisher and Administrator accounts. The site editorial workflow migration remains unapplied. No merge or deployment has been performed.
+
+
+## Self-review guard follow-up — 28 November 2026
+
+A new branch migration, `20261128210000_editorial_self_review_guards.sql`, installs a database trigger guard for Team and Calendar review transitions. It prevents the original creator from approving or rejecting their own record when the authenticated actor matches `created_by`. It is not yet applied or runtime-tested. Supabase remains inactive at this checkpoint; apply only after migration review and a healthy restore, then test creator denial and independent reviewer success for both content types.
