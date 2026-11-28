@@ -18,13 +18,14 @@ This checklist is a release gate, not evidence that the workflow is already acti
 - Editors may create/update drafts and submit them; publishers/administrators may approve, reject, publish and unpublish.
 - Reject requires a non-empty review note. Invalid transitions fail closed.
 - Public reads must continue to return published events only, and only for published seasons.
-- Decide whether the event creator may approve/reject their own submission. The current calendar workflow RPC does not enforce creator/reviewer separation; if self-review is prohibited, add a database-level guard and tests before release.
+- New database trigger blocks approval/rejection when the authenticated reviewer is the original event creator. Verify both decisions denied for creator and allowed for a different Publisher/Administrator; other transitions must remain unaffected.
 
 ## Verification before activation
 
 - Apply migrations in order in the intended Supabase project and verify function security, grants and RLS.
 - Test anonymous, reader, editor, publisher, administrator and inactive-admin behavior.
 - Test draft create/update, stale update conflict, submit, approve, reject, publish and unpublish.
+- Test creator self-review guard on both approval and rejection.
 - Verify completed-match score constraints, event-type mapping, season lookup and timestamp handling.
 - Verify event data and audit log commit or roll back together.
 - Verify public queries never expose drafts, rejected items or unpublished events.
