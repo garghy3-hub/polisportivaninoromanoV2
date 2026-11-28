@@ -83,3 +83,13 @@ The team and calendar workflow migrations are present in the remote ledger, and 
 ## Self-review guard follow-up — 28 November 2026
 
 A new branch migration, `20261128210000_editorial_self_review_guards.sql`, installs a database trigger guard for Team and Calendar review transitions. It prevents the original creator from approving or rejecting their own record when the authenticated actor matches `created_by`. It is not yet applied or runtime-tested. Supabase remains inactive at this checkpoint; apply only after migration review and a healthy restore, then test creator denial and independent reviewer success for both content types.
+
+
+## CI and dependency checkpoint — 28 November 2026
+
+- Commit `a23235269d737916e4a7e25ceca47ae920e6e879` upgrades Vitest to `^5.1.2`.
+- GitHub Actions run #1399 completed successfully on the PR merge snapshot: install, audit diagnostic, unit tests, production build and TypeScript check all passed.
+- CI audit reported **0 vulnerabilities** (244 packages audited).
+- Unit tests: **164 passed across 23 test files**. Build (client and SSR) and `tsc --noEmit` passed.
+- This CI run validates dependencies/build/tests, not the live Supabase project or authenticated workflows.
+- Current Supabase project status check returned `INACTIVE`; live DB verification is blocked until restore and health confirmation. No restore or migration was performed in this checkpoint.
