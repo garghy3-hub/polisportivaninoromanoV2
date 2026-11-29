@@ -21,10 +21,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Dependency audit (diagnostic)
-        run: |
-          npm audit --json > npm-audit.json || true
-          node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify({summary:a.metadata?.vulnerabilities, packages:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==='string'?x:x.title)}))},null,2))"
+      - name: Dependency security audit
+        run: npm audit --audit-level=low
       - name: Unit tests
         run: npm run test
       - name: Build and type-check
