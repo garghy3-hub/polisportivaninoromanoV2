@@ -101,3 +101,10 @@ A new branch migration, `20261128210000_editorial_self_review_guards.sql`, insta
 - The new commit has no workflow run or status check visible yet; the change is not considered CI-verified until GitHub Actions reports a completed run.
 - No npm lockfile (`package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml` or `yarn.lock`) exists on the branch. CI currently uses `npm install` with semver ranges, so dependency resolution is not reproducible. Generate and commit a reviewed npm lockfile in a network-enabled development environment, then switch CI to `npm ci`. This remains a release-readiness blocker; no lockfile was fabricated.
 - Supabase is still inactive per the latest checkpoint. No restore, migration, merge or deployment was performed.
+
+
+## CI blocking-audit verification — 29 November 2026
+
+- GitHub Actions run #1405 on the current PR head completed successfully. Install, blocking `npm audit --audit-level=low`, unit tests, build and TypeScript check all passed.
+- The blocking dependency audit is now CI-verified on the branch; this does not establish runtime/authenticated Supabase validation.
+- Static login review still identifies login rate limiting / abuse mitigation as a follow-up. No live Auth behavior was tested. Supabase remains inactive and no migrations, merge or deployment were performed.
