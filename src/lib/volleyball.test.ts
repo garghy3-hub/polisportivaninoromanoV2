@@ -13,7 +13,7 @@ const participants: CompetitionParticipant[] = [
 ];
 
 const straightWin: VolleyballMatchResult = {
-  matchId: "match-1", homeParticipantId: "nrm", awayParticipantId: "barcellona",
+  matchId: "match-1", competitionId: "serie-c", homeParticipantId: "nrm", awayParticipantId: "barcellona",
   sets: [
     { setNumber: 1, homePoints: 25, awayPoints: 19 },
     { setNumber: 2, homePoints: 25, awayPoints: 20 },
@@ -28,7 +28,7 @@ describe("volleyball result validation", () => {
 
   it("accepts a valid five-set match with a 15-point deciding set", () => {
     const result: VolleyballMatchResult = {
-      matchId: "match-2", homeParticipantId: "nrm", awayParticipantId: "randazzo",
+      matchId: "match-2", competitionId: "serie-c", homeParticipantId: "nrm", awayParticipantId: "randazzo",
       sets: [
         { setNumber: 1, homePoints: 21, awayPoints: 25 },
         { setNumber: 2, homePoints: 25, awayPoints: 17 },
@@ -49,7 +49,7 @@ describe("volleyball result validation", () => {
 
   it("calculates points, sets and ranking with 3-0/3-1 and 3-2 scoring", () => {
     const fiveSetLoss: VolleyballMatchResult = {
-      matchId: "match-2", homeParticipantId: "randazzo", awayParticipantId: "nrm",
+      matchId: "match-2", competitionId: "serie-c", homeParticipantId: "randazzo", awayParticipantId: "nrm",
       sets: [
         { setNumber: 1, homePoints: 25, awayPoints: 21 },
         { setNumber: 2, homePoints: 17, awayPoints: 25 },
@@ -66,6 +66,35 @@ describe("volleyball result validation", () => {
     expect(table.find((row) => row.participantId === "randazzo")).toMatchObject({
       matchesPlayed: 1, wins: 0, losses: 1, matchPoints: 1, setsFor: 2, setsAgainst: 3,
     });
+  });
+
+  it("validates the four known 2026/27 Serie C legacy scorelines", () => {
+    const legacyResults: VolleyballMatchResult[] = [
+      { matchId: "legacy-barcellona", competitionId: "serie-c", homeParticipantId: "barcellona", awayParticipantId: "nrm",
+        sets: [{ setNumber: 1, homePoints: 25, awayPoints: 21 }, { setNumber: 2, homePoints: 25, awayPoints: 18 }, { setNumber: 3, homePoints: 27, awayPoints: 25 }] },
+      { matchId: "legacy-zafferana", competitionId: "serie-c", homeParticipantId: "nrm", awayParticipantId: "randazzo",
+        sets: [{ setNumber: 1, homePoints: 25, awayPoints: 19 }, { setNumber: 2, homePoints: 25, awayPoints: 19 }, { setNumber: 3, homePoints: 25, awayPoints: 15 }] },
+      { matchId: "legacy-new-randazzo", competitionId: "serie-c", homeParticipantId: "randazzo", awayParticipantId: "nrm",
+        sets: [{ setNumber: 1, homePoints: 21, awayPoints: 25 }, { setNumber: 2, homePoints: 25, awayPoints: 17 }, { setNumber: 3, homePoints: 15, awayPoints: 25 }, { setNumber: 4, homePoints: 10, awayPoints: 25 }] },
+      { matchId: "legacy-paner", competitionId: "serie-c", homeParticipantId: "nrm", awayParticipantId: "barcellona",
+        sets: [{ setNumber: 1, homePoints: 25, awayPoints: 14 }, { setNumber: 2, homePoints: 25, awayPoints: 20 }, { setNumber: 3, homePoints: 25, awayPoints: 20 }] },
+    ];
+    expect(legacyResults.every((result) => validateVolleyballResult(result).valid)).toBe(true);
+    const table = calculateVolleyballStandings(participants, legacyResults);
+    expect(table.find((row) => row.participantId === "nrm")).toMatchObject({
+      matchesPlayed: 3, wins: 3, losses: 0, matchPoints: 9, setsFor: 9, setsAgainst: 1,
+      pointsFor: 288, pointsAgainst: 210,
+    });
+  });
+
+  it("rejects a match that mixes participants from different competitions", () => {
+    const crossCompetition = [
+      ...participants,
+      { id: "other", competitionId: "under-17", type: "external" as const, name: "Other", displayOrder: 1 },
+    ];
+    expect(() => calculateVolleyballStandings(crossCompetition, [
+      { ...straightWin, awayParticipantId: "other" },
+    ])).toThrow(/must belong to competition/);
   });
 
   it("fails closed for unknown participants and invalid results", () => {
