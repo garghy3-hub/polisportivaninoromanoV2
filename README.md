@@ -23,6 +23,10 @@ Nuova versione del sito ufficiale della Polisportiva Nino Romano Milazzo.
 
 V2 è uno scaffold applicativo con pagine pubbliche, content contracts, dati locali di esempio/strutture vuote, validazione, policy di permessi pura e documentazione di architettura editoriale. **Non è ancora un pannello amministrativo funzionante**: non ci sono login, API di mutazione, persistenza, upload o preview protetta.
 
+## Anteprima privata locale
+
+Per avviare la demo interattiva sul proprio computer, senza pubblicarla online, consulta [la guida all'anteprima locale](docs/local-preview.md). La pagina dimostrativa è disponibile su `/anteprima` dopo l'avvio del server locale.
+
 ## Documentazione di progetto
 
 - [Inventario contenuti pubblici](docs/public-content-inventory.md)
