@@ -9,7 +9,9 @@ import {
 const participants: CompetitionParticipant[] = [
   { id: "nrm", competitionId: "serie-c", type: "internal", teamId: "team-nrm", name: "Nino Romano", displayOrder: 1 },
   { id: "barcellona", competitionId: "serie-c", type: "external", name: "Più Formazione Barcellona", displayOrder: 2 },
-  { id: "randazzo", competitionId: "serie-c", type: "external", name: "New Randazzo", displayOrder: 3 },
+  { id: "zafferana", competitionId: "serie-c", type: "external", name: "Zafferana", displayOrder: 3 },
+  { id: "randazzo", competitionId: "serie-c", type: "external", name: "New Randazzo", displayOrder: 4 },
+  { id: "paner", competitionId: "serie-c", type: "external", name: "Paner Liberamente Aci Catena", displayOrder: 5 },
 ];
 
 const straightWin: VolleyballMatchResult = {
@@ -72,18 +74,18 @@ describe("volleyball result validation", () => {
     const legacyResults: VolleyballMatchResult[] = [
       { matchId: "legacy-barcellona", competitionId: "serie-c", homeParticipantId: "barcellona", awayParticipantId: "nrm",
         sets: [{ setNumber: 1, homePoints: 25, awayPoints: 21 }, { setNumber: 2, homePoints: 25, awayPoints: 18 }, { setNumber: 3, homePoints: 27, awayPoints: 25 }] },
-      { matchId: "legacy-zafferana", competitionId: "serie-c", homeParticipantId: "nrm", awayParticipantId: "randazzo",
+      { matchId: "legacy-zafferana", competitionId: "serie-c", homeParticipantId: "nrm", awayParticipantId: "zafferana",
         sets: [{ setNumber: 1, homePoints: 25, awayPoints: 19 }, { setNumber: 2, homePoints: 25, awayPoints: 19 }, { setNumber: 3, homePoints: 25, awayPoints: 15 }] },
       { matchId: "legacy-new-randazzo", competitionId: "serie-c", homeParticipantId: "randazzo", awayParticipantId: "nrm",
         sets: [{ setNumber: 1, homePoints: 21, awayPoints: 25 }, { setNumber: 2, homePoints: 25, awayPoints: 17 }, { setNumber: 3, homePoints: 15, awayPoints: 25 }, { setNumber: 4, homePoints: 10, awayPoints: 25 }] },
-      { matchId: "legacy-paner", competitionId: "serie-c", homeParticipantId: "nrm", awayParticipantId: "barcellona",
+      { matchId: "legacy-paner", competitionId: "serie-c", homeParticipantId: "nrm", awayParticipantId: "paner",
         sets: [{ setNumber: 1, homePoints: 25, awayPoints: 14 }, { setNumber: 2, homePoints: 25, awayPoints: 20 }, { setNumber: 3, homePoints: 25, awayPoints: 20 }] },
     ];
     expect(legacyResults.every((result) => validateVolleyballResult(result).valid)).toBe(true);
     const table = calculateVolleyballStandings(participants, legacyResults);
     expect(table.find((row) => row.participantId === "nrm")).toMatchObject({
-      matchesPlayed: 3, wins: 3, losses: 0, matchPoints: 9, setsFor: 9, setsAgainst: 1,
-      pointsFor: 288, pointsAgainst: 210,
+      matchesPlayed: 4, wins: 3, losses: 1, matchPoints: 9, setsFor: 9, setsAgainst: 4,
+      pointsFor: 306, pointsAgainst: 255,
     });
   });
 
