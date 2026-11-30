@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   calculateVolleyballStandings,
   validateVolleyballResult,
+  validateCompetitionParticipants,
   type CompetitionParticipant,
   type VolleyballMatchResult,
 } from "./volleyball";
@@ -22,6 +23,25 @@ const straightWin: VolleyballMatchResult = {
     { setNumber: 3, homePoints: 27, awayPoints: 25 },
   ],
 };
+
+describe("competition participant validation", () => {
+  it("requires unique ids, names, order and an internal team link", () => {
+    expect(validateCompetitionParticipants(participants)).toEqual([]);
+    expect(validateCompetitionParticipants([
+      { ...participants[0]!, teamId: undefined },
+    ])).toContain("Participant 1: internal participants require a club team id.");
+    expect(validateCompetitionParticipants([
+      participants[0]!, { ...participants[1]!, id: "nrm" },
+    ])).toContain("Participant 2: duplicate participant id nrm.");
+  });
+
+  it("does not allow a mixed-competition standings roster", () => {
+    expect(validateCompetitionParticipants([
+      ...participants,
+      { id: "other", competitionId: "under-17", type: "external", name: "Other", displayOrder: 6 },
+    ])).toContain("A standings table can contain participants from only one competition.");
+  });
+});
 
 describe("volleyball result validation", () => {
   it("accepts a valid 3-0 result including a deuce set", () => {
