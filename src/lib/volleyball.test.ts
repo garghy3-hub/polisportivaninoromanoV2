@@ -109,13 +109,10 @@ describe("volleyball result validation", () => {
     });
   });
 
-  it("rejects a match that mixes participants from different competitions", () => {
-    const crossCompetition = [
-      ...participants,
-      { id: "other", competitionId: "under-17", type: "external" as const, name: "Other", displayOrder: 1 },
-    ];
-    expect(() => calculateVolleyballStandings(crossCompetition, [
-      { ...straightWin, awayParticipantId: "other" },
+  it("rejects a match whose participants do not belong to its competition", () => {
+    const crossCompetitionMatch = { ...straightWin, competitionId: "under-17" };
+    expect(() => calculateVolleyballStandings(participants, [
+      crossCompetitionMatch,
     ])).toThrow(/must belong to competition/);
   });
 
