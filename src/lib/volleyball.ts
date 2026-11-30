@@ -34,6 +34,7 @@ export interface VolleyballSetScore {
 
 export interface VolleyballMatchResult {
   matchId: string;
+  competitionId: string;
   homeParticipantId: string;
   awayParticipantId: string;
   sets: VolleyballSetScore[];
@@ -94,12 +95,20 @@ export function validateVolleyballResult(
   let awaySetsWon = 0;
 
   if (!result.matchId.trim()) issues.push("Match id is required.");
+  if (!result.competitionId.trim()) issues.push("Competition id is required.");
   if (!result.homeParticipantId.trim() || !result.awayParticipantId.trim())
     issues.push("Both participants are required.");
   if (result.homeParticipantId === result.awayParticipantId)
     issues.push("A participant cannot play against itself.");
   if (!Number.isInteger(rules.setsToWin) || rules.setsToWin < 1)
     issues.push("setsToWin must be a positive integer.");
+  const pointAwards = [
+    rules.pointsForStraightOrFourSetWin,
+    rules.pointsForFiveSetWin,
+    rules.pointsForFiveSetLoss,
+  ];
+  if (pointAwards.some((points) => !isNonNegativeInteger(points)))
+    issues.push("Match-point awards must be non-negative integers.");
   if (!Number.isInteger(rules.regularSetTarget) || rules.regularSetTarget < 1
     || !Number.isInteger(rules.decidingSetTarget) || rules.decidingSetTarget < 1
     || !Number.isInteger(rules.pointsToWinBy) || rules.pointsToWinBy < 1)
@@ -168,6 +177,11 @@ export function calculateVolleyballStandings(
     const home = rows.get(result.homeParticipantId);
     const away = rows.get(result.awayParticipantId);
     if (!home || !away) throw new Error(`Unknown participant in match ${result.matchId}`);
+    const homeParticipant = participants.find((participant) => participant.id === home.participantId);
+    const awayParticipant = participants.find((participant) => participant.id === away.participantId);
+    if (homeParticipant?.competitionId !== result.competitionId
+      || awayParticipant?.competitionId !== result.competitionId)
+      throw new Error(`Participants in match ${result.matchId} must belong to competition ${result.competitionId}`);
 
     home.matchesPlayed += 1;
     away.matchesPlayed += 1;
