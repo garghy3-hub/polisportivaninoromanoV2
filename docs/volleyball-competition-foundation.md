@@ -20,3 +20,14 @@ This branch introduces a persistence-independent domain layer for volleyball com
 ## Participant integrity
 
 The domain validator also enforces that a standings roster belongs to one competition, participant ids are unique, internal club participants reference a club team exactly once, and external opponents do not masquerade as club teams.
+
+
+## Calendar boundary adapter
+
+`src/lib/volleyball-calendar-adapter.ts` projects a relational volleyball fixture into the current `MatchEvent` display contract.
+
+- Fixture scheduling data and set-by-set match results remain separate.
+- A fixture can be scheduled, postponed or cancelled; completion is represented by a separately verified volleyball result.
+- Participant and competition references are checked before projection.
+- The adapter intentionally does not populate legacy scalar `homeScore`/`awayScore` or `outcome` fields. A set score such as 25-19 must never be mistaken for a match score.
+- This is a pure read/display adapter. It does not change the calendar editor, database schema, RPCs or public data source.
