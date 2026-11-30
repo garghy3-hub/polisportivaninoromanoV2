@@ -151,11 +151,53 @@ export function validateVolleyballResult(
   return { valid: issues.length === 0, issues, homeSetsWon, awaySetsWon };
 }
 
+export function validateCompetitionParticipants(
+  participants: readonly CompetitionParticipant[],
+): string[] {
+  const issues: string[] = [];
+  const ids = new Set<string>();
+  const internalTeamIds = new Set<string>();
+  const competitionIds = new Set<string>();
+
+  participants.forEach((participant, index) => {
+    const label = `Participant ${index + 1}`;
+    if (!participant.id.trim()) issues.push(`${label}: id is required.`);
+    if (ids.has(participant.id)) issues.push(`${label}: duplicate participant id ${participant.id}.`);
+    ids.add(participant.id);
+    if (!participant.competitionId.trim()) issues.push(`${label}: competition id is required.`);
+    competitionIds.add(participant.competitionId);
+    if (!participant.name.trim()) issues.push(`${label}: name is required.`);
+    if (!Number.isSafeInteger(participant.displayOrder))
+      issues.push(`${label}: display order must be an integer.`);
+    if (participant.type === "internal") {
+      if (!participant.teamId?.trim()) issues.push(`${label}: internal participants require a club team id.`);
+      else {
+        if (internalTeamIds.has(participant.teamId))
+          issues.push(`${label}: a club team can appear only once in a competition.`);
+        internalTeamIds.add(participant.teamId);
+      }
+    } else if (participant.type === "external") {
+      if (participant.teamId !== undefined)
+        issues.push(`${label}: external opponents cannot reference a club team id.`);
+    } else {
+      issues.push(`${label}: unknown participant type.`);
+    }
+  });
+
+  if (competitionIds.size > 1)
+    issues.push("A standings table can contain participants from only one competition.");
+  return issues;
+}
+
 export function calculateVolleyballStandings(
   participants: readonly CompetitionParticipant[],
   results: readonly VolleyballMatchResult[],
   rules: VolleyballScoringRules = DEFAULT_VOLLEYBALL_RULES,
 ): VolleyballStanding[] {
+  const participantIssues = validateCompetitionParticipants(participants);
+  if (participantIssues.length)
+    throw new Error(`Invalid competition participants: ${participantIssues.join(" ")}`);
+
   const rows = new Map<string, VolleyballStanding>();
 
   for (const participant of participants) {
